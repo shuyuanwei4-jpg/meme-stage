@@ -2731,6 +2731,15 @@ modules["app"] = (function () {
 
   const bgStyleBtns = [...adjustPanel.querySelectorAll("[data-bg-choice]")];
   const themeBtns = [...adjustPanel.querySelectorAll("[data-theme-choice]")];
+  const fontBtns = [...adjustPanel.querySelectorAll("[data-font-choice]")];
+
+  function selectFont(choice) {
+    fontBtns.forEach(b => b.setAttribute("aria-checked", String(b.dataset.fontChoice === choice)));
+    stage.setFontMode(choice);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => requestAnimationFrame(() => stage.remeasureAll()));
+    }
+  }
 
   function selectTheme(choice) {
     activeTheme = choice;
@@ -2750,7 +2759,8 @@ modules["app"] = (function () {
       selectTheme("y2k-phone");
     } else if (style === "letter") {
       selectTheme("pen");
-      hint.textContent = "一封来信 · 默认搭配钢笔，拖动或点击钢笔挥扫文字。";
+      selectFont("amatic");
+      hint.textContent = "一封来信 · 默认搭配钢笔与手写字体，拖动或点击钢笔挥扫文字。";
     } else if (style === "mesh") {
       selectTheme("none");
       hint.textContent = "弥散渐变模式 · 移动鼠标观察背景色彩随光标流动变化。";
@@ -2758,7 +2768,8 @@ modules["app"] = (function () {
       selectTheme("none");
       hint.textContent = "网格系统模式 · 纯文字自由堆叠排版，下方可自由调底色。";
     } else if (style === "cyber") {
-      hint.textContent = "赛博朋克模式 · 轻点让热梗掉进游戏机，点击游戏机摇晃甩出文字！";
+      selectFont("pixel");
+      hint.textContent = "赛博朋克模式 · 默认搭配像素体，点击游戏机摇晃甩出文字！";
     } else {
       hint.textContent = themeHints[activeTheme] || themeHints.pin;
     }
@@ -2790,17 +2801,7 @@ modules["app"] = (function () {
   resetFontSizeBtn.addEventListener("click", () => setFontScalePercent(100));
   setFontScalePercent(100);
 
-  const fontBtns = [...adjustPanel.querySelectorAll("[data-font-choice]")];
-  fontBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-      const choice = btn.dataset.fontChoice;
-      fontBtns.forEach(b => b.setAttribute("aria-checked", String(b === btn)));
-      stage.setFontMode(choice);
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => requestAnimationFrame(() => stage.remeasureAll()));
-      }
-    });
-  });
+  fontBtns.forEach(btn => btn.addEventListener("click", () => selectFont(btn.dataset.fontChoice)));
 
   // ---- Canvas Presets & Custom Size ----
   const presetBtns = [...adjustPanel.querySelectorAll("[data-canvas-preset]")];
