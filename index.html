@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="热梗闲谈。轻点落下中英文网络热梗，支持6种创意背景风格、经典与特色字体、翻盖银色按键手机拓麻歌子互动、自定义画布尺寸及 PNG/JPG/GIF/视频导出。">
+  <title>热梗闲谈</title>
+  <link rel="icon" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./matter.min.js"></script>
+  <script defer src="./gif-encoder.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body data-theme="pin" data-bg-style="solid" data-font="default" data-ink="dark" data-canvas-mode="auto">
+  <div id="stage-viewport">
+    <main id="scene" tabindex="0" aria-label="热梗闲谈互动舞台" aria-describedby="instructions">
+      <p class="sr-only" id="instructions">轻点空白处落下随机中英文网络热梗。不同主题与背景支持拖动、旋转、颠锅、摇晃游戏机或翻盖银色手机与像素小宠物互动。顶部可调节背景风格、颜色、字体、主体与画布尺寸，并支持导出 PNG、JPG、GIF 和视频。</p>
+
+      <!-- Live procedural background canvas -->
+      <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+      <!-- Cyberpunk retro-futuristic real game console layer -->
+      <div id="cyber-layer" aria-hidden="true">
+        <div id="cyber-console-wrap">
+          <img id="cyber-console-img" src="./assets/cyber-console.png" alt="" draggable="false">
+          <div id="cyber-screen-scan" aria-hidden="true"></div>
+          <button id="cyber-trigger" type="button" aria-label="点击摇晃游戏机" title="点击摇晃游戏机，把文字晃出来"></button>
+        </div>
+      </div>
+
+      <!-- Wok theme layer (replicated from bauhaus93) -->
+      <div id="wok-layer" aria-hidden="true">
+        <img id="pan-image" src="./assets/wok.png" alt="" draggable="false">
+        <button id="pan-bowl-trigger" type="button" aria-label="点击铁锅颠锅" title="点击颠锅"></button>
+        <button id="pan-trigger" type="button" aria-label="点击锅柄颠锅" title="点击颠锅"></button>
+      </div>
+
+      <!-- Falling phrases layer -->
+      <div id="items"></div>
+
+      <!-- White clipped text overlay for dark wok bowl & cyberpunk CRT screen -->
+      <div id="pan-white-text" aria-hidden="true"></div>
+      <div id="cyber-white-text" aria-hidden="true"></div>
+
+      <!-- Interactive centerpiece button for Rolling Pin & Fountain Pen -->
+      <button id="pin" disabled type="button" draggable="false" title="拖动平移、滚轮/手势旋转、轻点互动散字" aria-label="互动主体" aria-describedby="instructions">
+        <canvas id="pin-art" aria-hidden="true"></canvas>
+        <img id="pen-art" src="./assets/pen.png" alt="" draggable="false">
+      </button>
+
+      <!-- Real Retro-Futuristic Silver Clamshell Flip Phone Photo + Tamagotchi Pixel Pet -->
+      <div id="flip-phone-layer" aria-hidden="false">
+        <div id="flip-phone-stage" data-open="true">
+          <!-- Open real flip phone photo + aligned live Tamagotchi LCD & physical button hotspots -->
+          <div class="flip-view flip-view--open">
+            <img class="flip-photo" src="./assets/flip-phone-open.png" alt="打开的复古银色翻盖手机" draggable="false">
+            <div class="flip-lcd-slot">
+              <canvas id="tama-canvas" width="160" height="128" role="button" tabindex="0" aria-label="拓麻歌子像素小宠物，点击互动" title="点我！像素小宠物会随机做动作"></canvas>
+              <div class="flip-lcd-glare" aria-hidden="true"></div>
+            </div>
+            <!-- Invisible hotspots aligned directly over the real phone's physical hardware -->
+            <button class="flip-hotspot flip-hotspot--top" type="button" data-flip-toggle aria-label="点击合上翻盖" title="点击合上翻盖"></button>
+            <button class="flip-hotspot flip-hotspot--hinge" type="button" data-flip-toggle aria-label="点击铰链合上翻盖" title="点击合上翻盖"></button>
+            <button class="flip-hotspot flip-hotspot--dpad" type="button" data-pet-action="random" aria-label="点击OK键逗小宠物" title="按 OK 键逗小宠物"></button>
+            <button class="flip-hotspot flip-hotspot--call" type="button" data-pet-action="love" aria-label="发爱心" title="给小宠物发爱心"></button>
+            <button class="flip-hotspot flip-hotspot--end" type="button" data-flip-toggle aria-label="按挂机键合上翻盖" title="点击合上翻盖"></button>
+            <div class="flip-hotspot-numpad">
+              <button type="button" data-pet-action="jump" aria-label="按键1跳跃" title="跳跃"></button>
+              <button type="button" data-pet-action="dance" aria-label="按键2跳舞" title="跳舞"></button>
+              <button type="button" data-pet-action="eat" aria-label="按键3喂零食" title="喂蛋糕"></button>
+              <button type="button" data-pet-action="love" aria-label="按键4爱心" title="发射爱心"></button>
+              <button type="button" data-pet-action="dizzy" aria-label="按键5转圈" title="转圈晕晕"></button>
+              <button type="button" data-pet-action="shy" aria-label="按键6害羞" title="害羞躲藏"></button>
+              <button type="button" data-pet-action="ufo" aria-label="按键7外星光束" title="UFO 召唤"></button>
+              <button type="button" data-pet-action="cool" aria-label="按键8戴墨镜" title="酷炫墨镜"></button>
+              <button type="button" data-pet-action="sleep" aria-label="按键9睡觉" title="哄它睡觉"></button>
+              <button type="button" data-flip-toggle aria-label="星号键翻盖" title="合上翻盖"></button>
+              <button type="button" data-pet-action="random" aria-label="按键0随机互动" title="随机互动"></button>
+              <button type="button" data-pet-action="random" aria-label="井号键随机互动" title="随机互动"></button>
+            </div>
+          </div>
+
+          <!-- Closed real flip phone photo (click anywhere to flip open!) -->
+          <button class="flip-view flip-view--closed" type="button" data-flip-toggle aria-label="点击打开银色翻盖手机" title="点击翻盖打开手机">
+            <img class="flip-photo" src="./assets/flip-phone-closed.png" alt="合上的复古银色翻盖手机" draggable="false">
+          </button>
+        </div>
+      </div>
+
+      <p id="gesture-hint" role="status">正在准备热梗闲谈，若长时间未就绪，请重新打开。</p>
+    </main>
+
+    <!-- Passive Apple HIG inline canvas size indicator -->
+    <div id="canvas-badge" hidden aria-live="polite">
+      <span id="canvas-badge-text">1080 × 1440</span>
+    </div>
+
+    <!-- Top-trailing floating Liquid Glass toolbar -->
+    <div id="top-controls" role="toolbar" aria-label="调节与导出">
+      <button id="toggle-panel" disabled class="pill-control" type="button" aria-expanded="false" aria-controls="adjust-panel" title="调节背景、字体、主题与画布尺寸">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6.5" x2="20" y2="6.5"/>
+          <circle cx="9" cy="6.5" r="2.2" fill="currentColor"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <circle cx="15.5" cy="12" r="2.2" fill="currentColor"/>
+          <line x1="4" y1="17.5" x2="20" y2="17.5"/>
+          <circle cx="11" cy="17.5" r="2.2" fill="currentColor"/>
+        </svg>
+        <span>调节</span>
+      </button>
+      <button id="toggle-export" disabled class="pill-control" type="button" aria-expanded="false" aria-controls="export-panel" title="导出 PNG / JPG / GIF / 视频">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v11"/>
+          <path d="m7.5 11.5 4.5 4.5 4.5-4.5"/>
+          <path d="M5 19.5h14"/>
+        </svg>
+        <span>导出</span>
+      </button>
+    </div>
+
+    <!-- Live GIF / Video recording indicator pill -->
+    <button id="rec-status" type="button" hidden aria-live="polite" title="点击立即停止并导出">
+      <span class="rec-dot" aria-hidden="true"></span>
+      <span id="rec-status-text">录制中 · 点击结束</span>
+    </button>
+
+    <!-- Passive toast notification -->
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Apple HIG Inspector Popover (Desktop) / Non-Modal Bottom Sheet (Mobile) -->
+    <section id="adjust-panel" class="floating-panel" hidden aria-label="调节面板">
+      <div class="sheet-chrome">
+        <button class="sheet-grabber" type="button" aria-label="收起调节面板" title="收起面板"></button>
+        <div class="sheet-header">
+          <span class="sheet-title">调节</span>
+          <button class="sheet-done" type="button" data-close-panel>完成</button>
+        </div>
+      </div>
+
+      <div class="panel-tabs" role="tablist" aria-label="调节分类">
+        <button class="panel-tab" type="button" role="tab" data-tab="bg" aria-selected="true">背景</button>
+        <button class="panel-tab" type="button" role="tab" data-tab="font" aria-selected="false">字体</button>
+        <button class="panel-tab" type="button" role="tab" data-tab="theme" aria-selected="false">主题</button>
+        <button class="panel-tab" type="button" role="tab" data-tab="canvas" aria-selected="false">画布</button>
+      </div>
+
+      <div class="panel-scroll">
+        <!-- Tab 1: Background Style + Color -->
+        <div class="panel-pane" data-pane="bg" role="tabpanel">
+          <div class="panel-section">
+            <div class="section-head">
+              <span class="section-label">背景风格</span>
+              <span id="bg-style-note" class="section-hint">纯色画布</span>
+            </div>
+            <div class="bg-style-grid" role="radiogroup" aria-label="背景风格">
+              <button class="style-card" type="button" role="radio" data-bg-choice="solid" aria-checked="true">
+                <span class="style-swatch style-swatch--solid" aria-hidden="true"></span>
+                <span class="style-name">纯色</span>
+              </button>
+              <button class="style-card" type="button" role="radio" data-bg-choice="cyber" aria-checked="false">
+                <span class="style-swatch style-swatch--cyber" aria-hidden="true"></span>
+                <span class="style-name">赛博朋克</span>
+              </button>
+              <button class="style-card" type="button" role="radio" data-bg-choice="mesh" aria-checked="false">
+                <span class="style-swatch style-swatch--mesh" aria-hidden="true"></span>
+                <span class="style-name">弥散渐变</span>
+              </button>
+              <button class="style-card" type="button" role="radio" data-bg-choice="grid" aria-checked="false">
+                <span class="style-swatch style-swatch--grid" aria-hidden="true"></span>
+                <span class="style-name">网格系统</span>
+              </button>
+              <button class="style-card" type="button" role="radio" data-bg-choice="letter" aria-checked="false">
+                <span class="style-swatch style-swatch--letter" aria-hidden="true"></span>
+                <span class="style-name">一封来信</span>
+              </button>
+              <button class="style-card" type="button" role="radio" data-bg-choice="y2k" aria-checked="false">
+                <span class="style-swatch style-swatch--y2k" aria-hidden="true"></span>
+                <span class="style-name">韩系Y2K</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="color-picker-sections">
+            <div class="panel-section">
+              <div class="section-head">
+                <span class="section-label">预设色值</span>
+                <button id="reset-bg" class="text-btn" type="button">恢复纯白</button>
+              </div>
+              <div id="bg-presets" class="swatch-grid" role="group" aria-label="预设背景颜色"></div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-head">
+                <span class="section-label">色环与色条</span>
+                <div class="hex-box">
+                  <span id="color-preview-dot" class="color-dot" aria-hidden="true"></span>
+                  <input id="hex-input" type="text" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="十六进制颜色值">
+                </div>
+              </div>
+
+              <div class="picker-stage">
+                <div class="wheel-wrap">
+                  <canvas id="color-wheel" width="156" height="156" aria-label="色环选色"></canvas>
+                  <span id="wheel-cursor" class="picker-cursor" aria-hidden="true"></span>
+                </div>
+                <div class="sliders-col">
+                  <div class="bar-group">
+                    <div class="bar-label-row">
+                      <span>色相</span>
+                      <span id="hue-val" class="num-val">0°</span>
+                    </div>
+                    <div id="hue-bar" class="color-bar hue-bar" role="slider" tabindex="0" aria-label="色相" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0">
+                      <span id="hue-thumb" class="bar-thumb" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="bar-group">
+                    <div class="bar-label-row">
+                      <span>饱和度</span>
+                      <span id="sat-val" class="num-val">0%</span>
+                    </div>
+                    <div id="sat-bar" class="color-bar" role="slider" tabindex="0" aria-label="饱和度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                      <span id="sat-thumb" class="bar-thumb" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="bar-group">
+                    <div class="bar-label-row">
+                      <span>明度</span>
+                      <span id="val-val" class="num-val">100%</span>
+                    </div>
+                    <div id="val-bar" class="color-bar" role="slider" tabindex="0" aria-label="明度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                      <span id="val-thumb" class="bar-thumb" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 5 Verified Fonts (Bauhaus + Pixel + User's 3 Screenshot Fonts) -->
+        <div class="panel-pane" data-pane="font" role="tabpanel" hidden>
+          <div class="font-options" role="radiogroup" aria-label="字体选择">
+            <button class="option-card" type="button" role="radio" data-font-choice="default" aria-checked="true">
+              <div class="option-preview option-preview--default">
+                <span class="preview-en">Vibe</span>
+                <span class="preview-zh">泰酷辣</span>
+              </div>
+              <div class="option-meta">
+                <strong>包豪斯经典</strong>
+                <span>Bauhaus 93 · 阿里普惠体</span>
+              </div>
+            </button>
+
+            <button class="option-card" type="button" role="radio" data-font-choice="pixel" aria-checked="false">
+              <div class="option-preview option-preview--pixel">
+                <span class="preview-en">Vibe</span>
+                <span class="preview-zh">泰酷辣</span>
+              </div>
+              <div class="option-meta">
+                <strong>像素风格字体</strong>
+                <span>Silkscreen · 最像素 Zpix</span>
+              </div>
+            </button>
+
+            <button class="option-card" type="button" role="radio" data-font-choice="wenyue" aria-checked="false">
+              <div class="option-preview option-preview--wenyue">
+                <span class="preview-en">Letter</span>
+                <span class="preview-zh">古体仿宋</span>
+              </div>
+              <div class="option-meta">
+                <strong>文悦古体仿宋</strong>
+                <span>典雅古籍仿宋 · 简繁皆宜</span>
+              </div>
+            </button>
+
+            <button class="option-card" type="button" role="radio" data-font-choice="amatic" aria-checked="false">
+              <div class="option-preview option-preview--amatic">
+                <span class="preview-en">AMATIC SC</span>
+                <span class="preview-zh">手绘体</span>
+              </div>
+              <div class="option-meta">
+                <strong>Amatic SC</strong>
+                <span>手绘细长英文 · 搭古体仿宋</span>
+              </div>
+            </button>
+
+            <button class="option-card" type="button" role="radio" data-font-choice="outlook" aria-checked="false">
+              <div class="option-preview option-preview--outlook">
+                <span class="preview-outlook">&#xF041;&#xF042;&#xF043;&#xF046;&#xF047;&#xF049;</span>
+              </div>
+              <div class="option-meta">
+                <strong>MS Outlook</strong>
+                <span>1996 复古办公室符号图形体</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Subject Themes -->
+        <div class="panel-pane" data-pane="theme" role="tabpanel" hidden>
+          <div class="theme-grid" role="radiogroup" aria-label="主体切换">
+            <button class="theme-card" type="button" role="radio" data-theme-choice="pin" aria-checked="true">
+              <span class="theme-thumb"><img src="./assets/pin.webp" alt="" draggable="false"></span>
+              <span class="theme-name">擀面杖</span>
+            </button>
+            <button class="theme-card" type="button" role="radio" data-theme-choice="wok" aria-checked="false">
+              <span class="theme-thumb"><img src="./assets/wok.png" alt="" draggable="false"></span>
+              <span class="theme-name">铁锅</span>
+            </button>
+            <button class="theme-card" type="button" role="radio" data-theme-choice="pen" aria-checked="false">
+              <span class="theme-thumb"><img src="./assets/pen.png" alt="" draggable="false"></span>
+              <span class="theme-name">钢笔</span>
+            </button>
+            <button class="theme-card" type="button" role="radio" data-theme-choice="y2k-phone" aria-checked="false">
+              <span class="theme-thumb"><img src="./assets/flip-phone-open.png" alt="" draggable="false"></span>
+              <span class="theme-name">翻盖手机</span>
+            </button>
+            <button class="theme-card theme-card--wide" type="button" role="radio" data-theme-choice="none" aria-checked="false">
+              <span class="theme-thumb theme-thumb--none" aria-hidden="true">Aa</span>
+              <span class="theme-name">无主体（纯文字排版）</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 4: Canvas Size Presets & Custom Dimensions -->
+        <div class="panel-pane" data-pane="canvas" role="tabpanel" hidden>
+          <div class="panel-section">
+            <div class="section-head">
+              <span class="section-label">常用画布预设</span>
+              <span id="canvas-current-spec" class="section-hint num-val">全屏适配</span>
+            </div>
+            <div class="canvas-preset-grid" role="radiogroup" aria-label="常用画布尺寸预设">
+              <button class="preset-card" type="button" role="radio" data-canvas-preset="auto" aria-checked="true">
+                <span class="ratio-icon ratio-icon--auto" aria-hidden="true"></span>
+                <span class="preset-title">全屏适配</span>
+                <span class="preset-spec num-val">自适应</span>
+              </button>
+              <button class="preset-card" type="button" role="radio" data-canvas-preset="1080x1440" aria-checked="false">
+                <span class="ratio-icon ratio-icon--3-4" aria-hidden="true"></span>
+                <span class="preset-title">小红书 3:4</span>
+                <span class="preset-spec num-val">1080×1440</span>
+              </button>
+              <button class="preset-card" type="button" role="radio" data-canvas-preset="1080x1080" aria-checked="false">
+                <span class="ratio-icon ratio-icon--1-1" aria-hidden="true"></span>
+                <span class="preset-title">正方形 1:1</span>
+                <span class="preset-spec num-val">1080×1080</span>
+              </button>
+              <button class="preset-card" type="button" role="radio" data-canvas-preset="1080x1920" aria-checked="false">
+                <span class="ratio-icon ratio-icon--9-16" aria-hidden="true"></span>
+                <span class="preset-title">竖屏壁纸 9:16</span>
+                <span class="preset-spec num-val">1080×1920</span>
+              </button>
+              <button class="preset-card" type="button" role="radio" data-canvas-preset="1920x1080" aria-checked="false">
+                <span class="ratio-icon ratio-icon--16-9" aria-hidden="true"></span>
+                <span class="preset-title">横屏海报 16:9</span>
+                <span class="preset-spec num-val">1920×1080</span>
+              </button>
+              <button class="preset-card" type="button" role="radio" data-canvas-preset="1440x1080" aria-checked="false">
+                <span class="ratio-icon ratio-icon--4-3" aria-hidden="true"></span>
+                <span class="preset-title">画报 4:3</span>
+                <span class="preset-spec num-val">1440×1080</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <span class="section-label">自定义尺寸 (px)</span>
+              <button id="swap-canvas" class="text-btn" type="button" title="交换宽高">横竖切换 ⇄</button>
+            </div>
+            <div class="custom-size-row">
+              <label class="size-field">
+                <span class="size-tag">宽</span>
+                <input id="canvas-w-input" type="number" min="320" max="3840" step="10" value="1080" inputmode="numeric">
+              </label>
+              <span class="size-x" aria-hidden="true">×</span>
+              <label class="size-field">
+                <span class="size-tag">高</span>
+                <input id="canvas-h-input" type="number" min="320" max="3840" step="10" value="1440" inputmode="numeric">
+              </label>
+            </div>
+            <button id="apply-canvas-size" class="primary-btn" type="button">应用自定义尺寸</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Apple HIG Export Popover / Bottom Sheet (PNG / JPG / GIF / Video) -->
+    <section id="export-panel" class="floating-panel export-panel" hidden aria-label="导出画布">
+      <div class="sheet-chrome">
+        <button class="sheet-grabber" type="button" aria-label="收起导出面板" title="收起面板"></button>
+        <div class="sheet-header">
+          <span class="sheet-title">导出作品</span>
+          <button class="sheet-done" type="button" data-close-panel>完成</button>
+        </div>
+      </div>
+      <div class="export-list">
+        <button id="export-png" class="export-item" type="button">
+          <span class="export-badge">PNG</span>
+          <span class="export-meta">
+            <strong>导出 PNG</strong>
+            <span>高清无损静图</span>
+          </span>
+        </button>
+        <button id="export-jpg" class="export-item" type="button">
+          <span class="export-badge">JPG</span>
+          <span class="export-meta">
+            <strong>导出 JPG</strong>
+            <span>轻量化分享图</span>
+          </span>
+        </button>
+        <button id="export-gif" class="export-item" type="button">
+          <span class="export-badge export-badge--gif">GIF</span>
+          <span class="export-meta">
+            <strong>录制 GIF 动图</strong>
+            <span>录制 3.5 秒动态画面</span>
+          </span>
+        </button>
+        <button id="export-video" class="export-item" type="button">
+          <span class="export-badge export-badge--video">MP4</span>
+          <span class="export-meta">
+            <strong>录制导出视频</strong>
+            <span>高清 30fps 实时录屏导出</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom floating dock -->
+    <div id="bottom-dock">
+      <form id="comment-form" aria-label="发送自定义内容" autocomplete="off">
+        <label class="comment-field">
+          <span class="sr-only">输入想掉落的内容</span>
+          <input id="comment-input" disabled type="text" placeholder="丢一句热梗下来！" dir="auto" enterkeyhint="send">
+          <span class="comment-caret" aria-hidden="true"></span>
+        </label>
+        <button id="clear-input" type="button" hidden aria-label="清空输入" title="清空">×</button>
+        <button id="send-comment" disabled type="submit" aria-label="发送掉落" title="发送掉落">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3.5 10 16.8-6.4-5.7 16.9-3.3-7.9L3.5 10ZM11.3 12.6l9-9"/>
+          </svg>
+        </button>
+        <span id="comment-status" class="sr-only" role="status"></span>
+      </form>
+
+      <div id="bottom-actions">
+        <button id="beat" disabled class="scene-control" type="button" aria-label="背景音乐" aria-pressed="false" title="开启背景音乐">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 16.6V6.2L19 4v10.2M8 9.2l11-2.3"/>
+            <ellipse cx="5.5" cy="17.1" rx="2.5" ry="1.9"/>
+            <ellipse cx="16.5" cy="14.8" rx="2.5" ry="1.9"/>
+            <path class="beat-off" d="M3 3l18 18"/>
+          </svg>
+        </button>
+        <button id="refresh" disabled class="scene-control" type="button" aria-label="清空画面" title="清空当前画面">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19.4 9.3a7.6 7.6 0 1 0 .1 5.2M19.6 4.8v4.8h-4.8"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
