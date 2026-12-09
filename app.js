@@ -2757,6 +2757,8 @@ modules["app"] = (function () {
 
     if (style === "y2k") {
       selectTheme("y2k-phone");
+      selectFont("outlook");
+      hint.textContent = "韩系 Y2K · 默认搭配翻盖手机与 MS Outlook 符号体，点小宠物或翻盖互动！";
     } else if (style === "letter") {
       selectTheme("pen");
       selectFont("amatic");
