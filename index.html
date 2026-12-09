@@ -6,7 +6,11 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="热梗闲谈。轻点落下中英文网络热梗，支持6种创意背景风格、经典与特色字体、翻盖银色按键手机拓麻歌子互动、自定义画布尺寸及 PNG/JPG/GIF/视频导出。">
   <title>热梗闲谈</title>
-  <link rel="icon" href="./assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="shortcut icon" href="./assets/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/favicon.svg">
+  <meta property="og:title" content="热梗闲谈 · Meme Stage">
+  <meta property="og:description" content="轻点落下中英文网络热梗，自由切换背景风格、字体、互动主体与画布尺寸，支持 PNG/JPG/GIF/视频导出。">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./matter.min.js"></script>
   <script defer src="./gif-encoder.js"></script>
@@ -238,9 +242,28 @@
           </div>
         </div>
 
-        <!-- Tab 2: 5 Verified Fonts (Bauhaus + Pixel + User's 3 Screenshot Fonts) -->
+        <!-- Tab 2: Font Size + 5 Verified Fonts -->
         <div class="panel-pane" data-pane="font" role="tabpanel" hidden>
-          <div class="font-options" role="radiogroup" aria-label="字体选择">
+          <div class="panel-section">
+            <div class="section-head">
+              <span class="section-label">字号大小</span>
+              <div class="font-size-head-right">
+                <span id="font-size-val" class="section-hint num-val">100%</span>
+                <button id="reset-font-size" class="text-btn" type="button">默认</button>
+              </div>
+            </div>
+            <div class="font-size-slider-row">
+              <span class="size-glyph size-glyph--sm" aria-hidden="true">A</span>
+              <input id="font-size-slider" class="apple-slider" type="range" min="60" max="180" step="5" value="100" aria-label="字号缩放比例">
+              <span class="size-glyph size-glyph--lg" aria-hidden="true">A</span>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <span class="section-label">字体风格</span>
+            </div>
+            <div class="font-options" role="radiogroup" aria-label="字体选择">
             <button class="option-card" type="button" role="radio" data-font-choice="default" aria-checked="true">
               <div class="option-preview option-preview--default">
                 <span class="preview-en">Vibe</span>
@@ -294,6 +317,7 @@
                 <span>1996 复古办公室符号图形体</span>
               </div>
             </button>
+            </div>
           </div>
         </div>
 

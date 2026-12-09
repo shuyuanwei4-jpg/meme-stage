@@ -666,32 +666,32 @@ modules["bg-renderer"] = (function () {
       }
 
       if (style === "y2k") {
-        // Pure cute Korean Y2K Pink background + refined half-size white large & small polka dots
-        c.fillStyle = "#FFB4CE";
+        // Korean Y2K dusty leather-pink (#E5A8B8) + smaller refined white big & small polka dots
+        c.fillStyle = "#E5A8B8";
         c.fillRect(0, 0, w, h);
 
         const cell = Math.max(46, Math.min(64, Math.round(Math.min(w, h) / 13)));
-        const bigR = Math.max(4, Math.round(cell * 0.11));
-        const smallR = Math.max(2, Math.round(cell * 0.044));
+        const bigR = Math.max(3, Math.round(cell * 0.072));
+        const smallR = Math.max(1.8, Math.round(cell * 0.036));
 
-        c.fillStyle = "rgba(255, 255, 255, 0.92)";
+        c.fillStyle = "rgba(255, 255, 255, 0.90)";
         for (let row = -1; row <= Math.ceil(h / cell) + 1; row++) {
           for (let col = -1; col <= Math.ceil(w / cell) + 1; col++) {
             const ox = (row % 2 === 0 ? 0 : cell * 0.5);
             const bx = col * cell + ox;
             const by = row * cell;
-            // Halved large white polka dot
+            // Refined smaller large white polka dot
             c.beginPath();
             c.arc(bx, by, bigR, 0, Math.PI * 2);
             c.fill();
 
-            // Halved small white polka dots
+            // Delicate small white polka dots
             c.beginPath();
             c.arc(bx + cell * 0.5, by + cell * 0.22, smallR, 0, Math.PI * 2);
             c.fill();
 
             c.beginPath();
-            c.arc(bx + cell * 0.24, by + cell * 0.58, Math.max(1.5, smallR * 0.78), 0, Math.PI * 2);
+            c.arc(bx + cell * 0.24, by + cell * 0.58, Math.max(1.4, smallR * 0.78), 0, Math.PI * 2);
             c.fill();
           }
         }
@@ -1441,15 +1441,17 @@ modules["scene"] = (function () {
       for (const w of flipWalls) Composite.remove(engine.world, w);
       flipWalls = [];
       if (currentBgStyle === "cyber" || currentTheme !== "y2k-phone") return;
-      const stageW = Math.min(330, Math.max(width <= 640 ? 205 : 235, width <= 640 ? width * 0.60 : height * 0.34));
+      const stageW = width <= 640
+        ? Math.min(315, Math.max(235, width * 0.68))
+        : Math.min(410, Math.max(275, height * 0.41));
       const stageH = stageW * (915 / 462);
-      // Match the real phone body (left ~56% of image width) so memes bounce off the real silver phone!
+      // With +21.5% optical shift on #flip-phone-stage, the silver phone body is dead-center at width * 0.5!
       const bodyW = stageW * 0.56;
-      const bodyX = width * 0.5 - stageW * 0.21;
+      const bodyX = width * 0.5;
       const bodyH = flipPhoneOpen ? stageH * 0.96 : stageW * (495 / 473) * 0.96;
       const bodyY = flipPhoneOpen ? height * 0.5 : height * 0.5 + stageH * 0.21;
       const body = Bodies.rectangle(bodyX, bodyY, bodyW, bodyH, {
-        isStatic: true, friction: 0.45, restitution: 0.3, chamfer: { radius: 24 },
+        isStatic: true, friction: 0.45, restitution: 0.3, chamfer: { radius: 26 },
       });
       flipWalls = [body];
       Composite.add(engine.world, flipWalls);
@@ -2034,9 +2036,12 @@ modules["exporter"] = (function () {
   }
 
   function drawFlipPhoneOnCanvas(ctx, w, h, state) {
-    const stageW = Math.min(330, Math.max(w <= 640 ? 205 : 235, w <= 640 ? w * 0.60 : h * 0.34));
+    const stageW = w <= 640
+      ? Math.min(315, Math.max(235, w * 0.68))
+      : Math.min(410, Math.max(275, h * 0.41));
     const stageH = stageW * (915 / 462);
-    const left = w * 0.5 - stageW / 2;
+    // Match +21.5% optical horizontal centering so phone body is dead-center in exports too
+    const left = w * 0.5 - stageW / 2 + stageW * 0.215;
     const top = h * 0.5 - stageH / 2;
 
     ctx.save();
@@ -2067,7 +2072,7 @@ modules["exporter"] = (function () {
       if (closedImg && closedImg.complete) {
         const cw = stageW * 1.06;
         const ch = cw * (495 / 473);
-        const cx = w * 0.5 - cw / 2;
+        const cx = w * 0.5 - cw / 2 + stageW * 0.215;
         const cy = top + stageH * 0.98 - ch;
         ctx.drawImage(closedImg, cx, cy, cw, ch);
       }
@@ -2715,7 +2720,7 @@ modules["app"] = (function () {
       if (themeColorMeta) themeColorMeta.content = solidHex;
     } else {
       document.body.dataset.ink = "dark";
-      if (themeColorMeta) themeColorMeta.content = activeBgStyle === "letter" ? "#f4ecdc" : activeBgStyle === "y2k" ? "#FFB4CE" : "#eef4ff";
+      if (themeColorMeta) themeColorMeta.content = activeBgStyle === "letter" ? "#f4ecdc" : activeBgStyle === "y2k" ? "#E5A8B8" : "#eef4ff";
     }
   }
 
@@ -2733,7 +2738,7 @@ modules["app"] = (function () {
     mesh: "随鼠标移动实时变幻色相",
     grid: "低透明细密建筑网格 · 可调底色",
     letter: "真实棉质信纸 · 左上角复古邮戳",
-    y2k: "纯粉大小波点 · 银色翻盖拓麻歌子手机",
+    y2k: "皮粉大小白波点 · 银色翻盖拓麻歌子手机",
   };
   const themeHints = {
     pin: "轻点空白落下热梗。拖动或滚轮转动擀面杖，轻点杖身散开文字。",
@@ -2780,7 +2785,25 @@ modules["app"] = (function () {
     selectTheme(btn.dataset.themeChoice);
   }));
 
-  // ---- 5 Verified Fonts ----
+  // ---- 5 Verified Fonts & Font Size Slider ----
+  const fontSizeSlider = document.getElementById("font-size-slider");
+  const fontSizeVal = document.getElementById("font-size-val");
+  const resetFontSizeBtn = document.getElementById("reset-font-size");
+
+  function setFontScalePercent(pct) {
+    const clamped = Math.max(60, Math.min(180, Math.round(Number(pct) || 100)));
+    const scale = clamped / 100;
+    const fillPct = ((clamped - 60) / (180 - 60)) * 100;
+    document.documentElement.style.setProperty("--font-scale", String(scale));
+    fontSizeSlider.value = String(clamped);
+    fontSizeSlider.style.setProperty("--slider-pct", `${fillPct}%`);
+    fontSizeVal.textContent = `${clamped}%`;
+    requestAnimationFrame(() => stage.remeasureAll());
+  }
+  fontSizeSlider.addEventListener("input", () => setFontScalePercent(fontSizeSlider.value));
+  resetFontSizeBtn.addEventListener("click", () => setFontScalePercent(100));
+  setFontScalePercent(100);
+
   const fontBtns = [...adjustPanel.querySelectorAll("[data-font-choice]")];
   fontBtns.forEach(btn => {
     btn.addEventListener("click", () => {

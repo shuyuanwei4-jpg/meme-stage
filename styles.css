@@ -50,7 +50,14 @@
 :root {
   --selection-color: #FFF600;
   --stage-bg: #ffffff;
+  --font-scale: 1;
   --studio-mat: #ecebe7;
+
+  /* Custom Apple-Minimalist Precision Cursors (high-contrast dual-stroke for any backdrop) */
+  --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='8.5' fill='rgba(255,255,255,0.22)' stroke='%23FFFFFF' stroke-width='2.6'/%3E%3Ccircle cx='13' cy='13' r='8.5' fill='none' stroke='%231C1C1E' stroke-width='1.35'/%3E%3Ccircle cx='13' cy='13' r='2.3' fill='%231C1C1E' stroke='%23FFFFFF' stroke-width='0.9'/%3E%3C/svg%3E") 13 13, default;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10.5' fill='rgba(255,246,0,0.34)' stroke='%23FFFFFF' stroke-width='2.4'/%3E%3Ccircle cx='14' cy='14' r='10.5' fill='none' stroke='%231C1C1E' stroke-width='1.4'/%3E%3Ccircle cx='14' cy='14' r='3.1' fill='%231C1C1E'/%3E%3C/svg%3E") 14 14, pointer;
+  --cursor-grab: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='rgba(255,255,255,0.28)' stroke='%23FFFFFF' stroke-width='2.4'/%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='%231C1C1E' stroke-width='1.4' stroke-dasharray='3.5 2.5'/%3E%3Ccircle cx='14' cy='14' r='2.4' fill='%231C1C1E'/%3E%3C/svg%3E") 14 14, grab;
+  --cursor-grabbing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='7.5' fill='%23FFF600' fill-opacity='0.82' stroke='%231C1C1E' stroke-width='1.5'/%3E%3Ccircle cx='13' cy='13' r='2.2' fill='%231C1C1E'/%3E%3C/svg%3E") 13 13, grabbing;
   --ink-primary: #111111;
   --ink-secondary: #383838;
   --hint-color: rgba(40, 39, 37, 0.56);
@@ -101,6 +108,16 @@ html, body {
   background: var(--stage-bg);
   font-family: var(--ui-font);
   -webkit-font-smoothing: antialiased;
+  cursor: var(--cursor-default);
+}
+button, [role="button"], [role="radio"], [role="tab"], [role="slider"], .color-bar, #tama-canvas, .flip-view--closed, .flip-hotspot, .flip-hotspot-numpad button {
+  cursor: var(--cursor-pointer) !important;
+}
+input[type="text"], input[type="number"] {
+  cursor: text;
+}
+input[type="range"] {
+  cursor: var(--cursor-pointer);
 }
 body {
   position: relative;
@@ -228,10 +245,10 @@ body[data-bg-style="cyber"] #cyber-white-text { display: block; }
   -webkit-user-select: none;
 }
 body[data-bg-style="cyber"] .phrase {
-  font-size: clamp(15px, 1.75vw, 24px);
+  font-size: calc(clamp(15px, 1.75vw, 24px) * var(--font-scale, 1));
 }
 body[data-bg-style="cyber"] .phrase:lang(zh) {
-  font-size: clamp(14px, 1.45vw, 20px);
+  font-size: calc(clamp(14px, 1.45vw, 20px) * var(--font-scale, 1));
 }
 
 /* ========================== WOK THEME LAYER ========================== */
@@ -290,12 +307,12 @@ body:not([data-theme="wok"]) #pan-white-text { display: none; }
   background: transparent;
   -webkit-appearance: none; appearance: none; -webkit-user-drag: none;
   transform: translate(-50%, -50%) rotate(38deg);
-  cursor: grab;
+  cursor: var(--cursor-grab) !important;
 }
 body[data-theme="wok"] #pin,
 body[data-theme="y2k-phone"] #pin,
 body[data-theme="none"] #pin { display: none; }
-#pin:active, #scene[data-dragging], #scene[data-dragging] * { cursor: grabbing; }
+#pin:active, #scene[data-dragging], #scene[data-dragging] * { cursor: var(--cursor-grabbing) !important; }
 
 #pin-art {
   background: center / 100% 100% no-repeat url("./assets/pin.webp");
@@ -324,14 +341,15 @@ body[data-theme="y2k-phone"] #flip-phone-layer { display: flex; }
 
 #flip-phone-stage {
   position: relative;
-  /* Scale proportionally to stage height so the flip phone is big & prominent */
-  width: clamp(235px, 34vh, 330px);
+  /* Bigger prominent scale + +21.5% optical horizontal shift so the silver phone body itself sits dead-center (with bead charm hanging to the right) */
+  width: clamp(275px, 41vh, 410px);
   aspect-ratio: 462 / 915;
   display: flex;
   align-items: center;
   justify-content: center;
   perspective: 1100px;
   pointer-events: none;
+  transform: translateX(21.5%);
 }
 
 .flip-view {
@@ -462,7 +480,9 @@ body[data-theme="y2k-phone"] #flip-phone-layer { display: flex; }
   width: max-content;
   white-space: nowrap;
   line-height: 1.16;
-  font: 400 clamp(20px, 2.5vw, 38px)/1.16 "Bauhaus 93", "Arial Black", sans-serif;
+  font-family: "Bauhaus 93", "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: calc(clamp(20px, 2.5vw, 38px) * var(--font-scale, 1));
   color: var(--ink-primary);
   text-decoration: none;
   pointer-events: auto;
@@ -470,7 +490,10 @@ body[data-theme="y2k-phone"] #flip-phone-layer { display: flex; }
   transform-origin: center;
 }
 .phrase:lang(zh) {
-  font: 300 clamp(16px, 1.75vw, 25px)/1.2 "PuHuiTi", "Microsoft YaHei", sans-serif;
+  font-family: "PuHuiTi", "Microsoft YaHei", sans-serif;
+  font-weight: 300;
+  line-height: 1.2;
+  font-size: calc(clamp(16px, 1.75vw, 25px) * var(--font-scale, 1));
   color: var(--ink-secondary);
 }
 .phrase:lang(de) { font-family: "FangYuan", system-ui, sans-serif; }
@@ -479,7 +502,7 @@ body[data-theme="y2k-phone"] #flip-phone-layer { display: flex; }
   word-break: break-word;
   overflow-wrap: anywhere;
   white-space: normal;
-  font-size: clamp(20px, 2.3vw, 34px);
+  font-size: calc(clamp(20px, 2.3vw, 34px) * var(--font-scale, 1));
 }
 .phrase--white {
   color: #ffffff !important;
@@ -489,37 +512,51 @@ body[data-theme="y2k-phone"] #flip-phone-layer { display: flex; }
 
 /* Font 2: Pixel */
 body[data-font="pixel"] .phrase {
-  font: 400 clamp(17px, 2.1vw, 31px)/1.22 "Pixel EN", "Pixel ZH", monospace;
+  font-family: "Pixel EN", "Pixel ZH", monospace;
+  font-weight: 400; line-height: 1.22;
+  font-size: calc(clamp(17px, 2.1vw, 31px) * var(--font-scale, 1));
   letter-spacing: -0.02em;
 }
 body[data-font="pixel"] .phrase:lang(zh) {
-  font: 400 clamp(17px, 1.85vw, 26px)/1.28 "Pixel ZH", "Pixel EN", monospace;
+  font-family: "Pixel ZH", "Pixel EN", monospace;
+  font-weight: 400; line-height: 1.28;
+  font-size: calc(clamp(17px, 1.85vw, 26px) * var(--font-scale, 1));
   letter-spacing: 0.02em;
 }
 
 /* Font 3: 文悦古体仿宋 */
 body[data-font="wenyue"] .phrase {
-  font: 400 clamp(21px, 2.35vw, 34px)/1.24 "WenYueGuTi", "Songti SC", serif;
+  font-family: "WenYueGuTi", "Songti SC", serif;
+  font-weight: 400; line-height: 1.24;
+  font-size: calc(clamp(21px, 2.35vw, 34px) * var(--font-scale, 1));
   letter-spacing: 0.03em;
 }
 body[data-font="wenyue"] .phrase:lang(zh) {
-  font: 400 clamp(20px, 2.15vw, 31px)/1.28 "WenYueGuTi", "Songti SC", serif;
+  font-family: "WenYueGuTi", "Songti SC", serif;
+  font-weight: 400; line-height: 1.28;
+  font-size: calc(clamp(20px, 2.15vw, 31px) * var(--font-scale, 1));
   letter-spacing: 0.05em;
 }
 
 /* Font 4: Amatic SC (Bold condensed hand-drawn EN + WenYue ZH) */
 body[data-font="amatic"] .phrase {
-  font: 700 clamp(26px, 3.1vw, 46px)/1.08 "Amatic SC", "WenYueGuTi", cursive;
+  font-family: "Amatic SC", "WenYueGuTi", cursive;
+  font-weight: 700; line-height: 1.08;
+  font-size: calc(clamp(26px, 3.1vw, 46px) * var(--font-scale, 1));
   letter-spacing: 0.03em;
 }
 body[data-font="amatic"] .phrase:lang(zh) {
-  font: 400 clamp(20px, 2.1vw, 30px)/1.24 "WenYueGuTi", "Amatic SC", serif;
+  font-family: "WenYueGuTi", "Amatic SC", serif;
+  font-weight: 400; line-height: 1.24;
+  font-size: calc(clamp(20px, 2.1vw, 30px) * var(--font-scale, 1));
 }
 
 /* Font 5: MS Outlook (1996 Retro Symbol Dingbat Font) */
 body[data-font="outlook"] .phrase,
 body[data-font="outlook"] .phrase:lang(zh) {
-  font: 400 clamp(24px, 2.8vw, 42px)/1.18 "MS Outlook", sans-serif;
+  font-family: "MS Outlook", sans-serif;
+  font-weight: 400; line-height: 1.18;
+  font-size: calc(clamp(24px, 2.8vw, 42px) * var(--font-scale, 1));
   letter-spacing: 0.06em;
 }
 
@@ -718,10 +755,10 @@ body[data-font="outlook"] .phrase:lang(zh) {
     repeating-linear-gradient(to bottom, transparent 0px, transparent 7px, rgba(130, 118, 98, 0.25) 7px, rgba(130, 118, 98, 0.25) 8px);
 }
 .style-swatch--y2k {
-  background-color: #ffb4ce;
+  background-color: #e5a8b8;
   background-image:
-    radial-gradient(#ffffff 2.2px, transparent 2.6px),
-    radial-gradient(#ffffff 1.1px, transparent 1.4px);
+    radial-gradient(#ffffff 1.7px, transparent 2.1px),
+    radial-gradient(#ffffff 0.9px, transparent 1.2px);
   background-size: 16px 16px;
   background-position: 0 0, 8px 8px;
 }
@@ -764,6 +801,55 @@ body[data-font="outlook"] .phrase:lang(zh) {
   position: absolute; top: 50%; left: 0%; width: 20px; height: 20px;
   border: 2.5px solid #fff; border-radius: 50%; background: #1c1c1e;
   box-shadow: 0 1px 4px rgba(0,0,0,.30); transform: translate(-50%, -50%); pointer-events: none;
+}
+
+/* ---- Apple HIG Font Size Slider ---- */
+.font-size-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.font-size-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.size-glyph {
+  color: var(--label-secondary);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+.size-glyph--sm { font-size: 12px; }
+.size-glyph--lg { font-size: 18px; }
+.apple-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--slider-pct, 33%), rgba(120, 120, 128, 0.22) var(--slider-pct, 33%), rgba(120, 120, 128, 0.22) 100%);
+  outline: none;
+}
+.apple-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.14);
+  transition: transform .12s ease;
+}
+.apple-slider::-webkit-slider-thumb:active { transform: scale(1.12); }
+.apple-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.22);
 }
 
 /* ---- 5 Verified Font Cards ---- */
@@ -991,7 +1077,7 @@ body[data-font="outlook"] .phrase:lang(zh) {
   #pan-trigger { top: 59%; left: 93%; width: 46%; height: 11%; transform: translate(-50%, -50%) rotate(-48deg); }
   #pan-bowl-trigger { top: 82.8%; left: 41%; width: 90%; height: 30%; }
   #cyber-console-wrap { width: 94%; top: 50%; }
-  #flip-phone-stage { width: clamp(205px, 60vw, 270px); }
+  #flip-phone-stage { width: clamp(235px, 68vw, 315px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
