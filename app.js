@@ -137,13 +137,14 @@ modules["tamagotchi"] = (function () {
 
   function createTamagotchi(canvas, onBeep) {
     const ctx = canvas.getContext("2d");
-    const S = 4; // 40 x 32 logical pixel grid scaled x4 -> 160 x 128
-    const GW = 40, GH = 32;
+    // Exact 3:4 portrait grid (36 x 48 square pixels x4 = 144 x 192) matching real flip phone LCD -> ZERO distortion!
+    const S = 4;
+    const GW = 36, GH = 48;
 
     let state = "idle";
     let stateStart = 0;
     let stateDuration = 0;
-    let petX = 20;
+    let petX = 18;
     let dir = 1;
     let happiness = 4;
     let lastActionIdx = -1;
@@ -160,9 +161,9 @@ modules["tamagotchi"] = (function () {
         particles.push({
           kind,
           x: cx + (Math.random() - 0.5) * 14,
-          y: cy - 4 - Math.random() * 6,
-          vx: (Math.random() - 0.5) * 0.25,
-          vy: -0.18 - Math.random() * 0.16,
+          y: cy - 6 - Math.random() * 8,
+          vx: (Math.random() - 0.5) * 0.24,
+          vy: -0.20 - Math.random() * 0.16,
           life: 1,
         });
       }
@@ -180,7 +181,7 @@ modules["tamagotchi"] = (function () {
       stateStart = performance.now();
       stateDuration = next === "sleep" ? 3600 : 2600;
       happiness = Math.min(5, happiness + 1);
-      spawnParticles(next, petX, 18);
+      spawnParticles(next, petX, 27);
       if (onBeep) onBeep(next);
       return next;
     }
@@ -189,19 +190,20 @@ modules["tamagotchi"] = (function () {
       px(x, y, 1, 1, color); px(x + 2, y, 1, 1, color);
       px(x, y + 1, 3, 1, color); px(x + 1, y + 2, 1, 1, color);
     }
-
     function drawMiniStar(x, y, color) {
       px(x + 1, y, 1, 3, color); px(x, y + 1, 3, 1, color);
     }
-
     function drawNote(x, y, color) {
       px(x + 1, y, 2, 1, color); px(x + 1, y, 1, 3, color); px(x, y + 2, 2, 1, color);
     }
-
     function drawCake(x, y) {
-      px(x + 1, y - 1, 1, 1, "#ff4d8d"); // strawberry
-      px(x, y, 3, 1, "#ffffff");         // cream
-      px(x, y + 1, 3, 2, "#2f4a3c");     // sponge
+      px(x + 1, y - 1, 1, 1, "#ff4d8d");
+      px(x, y, 3, 1, "#ffffff");
+      px(x, y + 1, 3, 2, "#2f4a3c");
+    }
+    function drawCloud(x, y) {
+      px(x + 1, y, 4, 1, "rgba(255, 255, 255, 0.72)");
+      px(x, y + 1, 6, 2, "rgba(255, 255, 255, 0.72)");
     }
 
     function drawPetSprite(cx, cy, t, mode, elapsed) {
@@ -210,13 +212,12 @@ modules["tamagotchi"] = (function () {
       const pink = "#e85495";
       const white = "#ecfff4";
 
-      // Squish / hop transforms
       let ox = 0, oy = 0, squishX = 0, squishY = 0;
       if (mode === "idle") {
         oy = Math.sin(t * 5) > 0.35 ? -1 : 0;
       } else if (mode === "jump") {
         const phase = (elapsed / 420) % 1;
-        oy = -Math.round(Math.sin(phase * Math.PI) * 8);
+        oy = -Math.round(Math.sin(phase * Math.PI) * 9);
         squishY = oy < -3 ? 1 : 0;
       } else if (mode === "dance") {
         ox = Math.round(Math.sin(t * 14) * 3);
@@ -225,19 +226,17 @@ modules["tamagotchi"] = (function () {
         ox = Math.round(Math.cos(t * 18) * 3);
         oy = Math.round(Math.sin(t * 18) * 2) - 1;
       } else if (mode === "ufo") {
-        oy = -Math.round(3 + Math.sin(t * 9) * 3);
-        // Tractor beam
-        ctx.fillStyle = "rgba(40, 120, 96, 0.24)";
-        ctx.fillRect((cx - 5) * S, 8 * S, 10 * S, 18 * S);
-        // Tiny UFO above
-        px(cx - 4, 6, 8, 2, ink);
-        px(cx - 2, 5, 4, 1, mid);
-        px(cx - 3, 7, 1, 1, white); px(cx, 7, 1, 1, white); px(cx + 2, 7, 1, 1, white);
+        oy = -Math.round(4 + Math.sin(t * 9) * 3);
+        ctx.fillStyle = "rgba(40, 120, 96, 0.22)";
+        ctx.fillRect((cx - 5) * S, 13 * S, 10 * S, 24 * S);
+        px(cx - 4, 11, 8, 2, ink);
+        px(cx - 2, 10, 4, 1, mid);
+        px(cx - 3, 12, 1, 1, white); px(cx, 12, 1, 1, white); px(cx + 2, 12, 1, 1, white);
       } else if (mode === "sleep") {
         oy = 2; squishX = 1; squishY = -1;
       } else if (mode === "eat") {
         oy = Math.sin(t * 16) > 0 ? -1 : 0;
-        drawCake(cx + 6, cy + 3);
+        drawCake(cx + 7, cy + 5);
       } else if (mode === "love") {
         oy = Math.sin(t * 12) > 0 ? -2 : 0;
       } else if (mode === "shy") {
@@ -247,25 +246,24 @@ modules["tamagotchi"] = (function () {
       const x = Math.round(cx + ox);
       const y = Math.round(cy + oy);
 
-      // Ground shadow
-      px(x - 4, 26, 8, 1, "rgba(30, 51, 42, 0.22)");
+      // Ground shadow at y=39
+      px(x - 5, 39, 10, 1, "rgba(30, 51, 42, 0.22)");
 
-      // Ears (cute rabbit/cat pixel nubs)
+      // Ears (square-pixel cute rabbit/cat ears)
       const earBob = mode === "dance" && Math.sin(t * 14) > 0 ? -1 : 0;
-      px(x - 5, y - 6 + earBob, 2, 3, ink);
-      px(x + 3, y - 6 - earBob, 2, 3, ink);
-      px(x - 4, y - 5 + earBob, 1, 1, pink);
-      px(x + 3, y - 5 - earBob, 1, 1, pink);
+      px(x - 5, y - 5 + earBob, 2, 3, ink);
+      px(x + 3, y - 5 - earBob, 2, 3, ink);
+      px(x - 4, y - 4 + earBob, 1, 1, pink);
+      px(x + 3, y - 4 - earBob, 1, 1, pink);
 
-      // Chubby body outline & fill
-      const bw = 10 + squishX * 2;
-      const bh = 8 + squishY;
+      // Chubby balanced body (12x9 logical pixels)
+      const bw = 12 + squishX * 2;
+      const bh = 9 + squishY;
       const bx = x - Math.floor(bw / 2);
-      const by = y - 3;
+      const by = y - 2;
       px(bx + 1, by - 1, bw - 2, 1, ink);
       px(bx, by, bw, bh, ink);
       px(bx + 1, by + bh, bw - 2, 1, ink);
-      // Inner light body
       px(bx + 1, by, bw - 2, bh, white);
       px(bx + 1, by + bh - 2, bw - 2, 2, "#b8dcc8");
 
@@ -279,30 +277,26 @@ modules["tamagotchi"] = (function () {
       px(x - 3, by + bh + 1 - step, 2, 1, ink);
       px(x + 1, by + bh + 1 - (1 - step), 2, 1, ink);
 
-      // Blush cheeks
-      px(x - 4, by + 4, 2, 1, pink);
-      px(x + 2, by + 4, 2, 1, pink);
+      // Rosy pixel cheeks
+      px(x - 4, by + 5, 2, 1, pink);
+      px(x + 2, by + 5, 2, 1, pink);
 
       // Facial expressions
       const blink = mode === "idle" && (Math.floor(t * 2.5) % 9 === 0);
       if (mode === "sleep") {
         px(x - 3, by + 3, 2, 1, ink); px(x + 1, by + 3, 2, 1, ink);
         px(x, by + 5, 1, 1, ink);
-        // Floating Zzz
-        const zy = Math.round(by - 4 - ((t * 3) % 4));
-        px(x + 5, zy, 3, 1, ink); px(x + 6, zy + 1, 1, 1, ink); px(x + 5, zy + 2, 3, 1, ink);
+        const zy = Math.round(by - 5 - ((t * 3) % 5));
+        px(x + 6, zy, 3, 1, ink); px(x + 7, zy + 1, 1, 1, ink); px(x + 6, zy + 2, 3, 1, ink);
       } else if (mode === "cool") {
-        // Pixel sunglasses!
         px(x - 4, by + 2, 8, 2, ink);
-        px(x - 3, by + 2, 1, 1, white);
-        px(x + 1, by + 2, 1, 1, white);
+        px(x - 3, by + 2, 1, 1, white); px(x + 1, by + 2, 1, 1, white);
         px(x - 1, by + 5, 2, 1, ink);
       } else if (mode === "dizzy") {
         px(x - 3, by + 2, 1, 1, ink); px(x - 2, by + 3, 1, 1, ink);
         px(x + 2, by + 2, 1, 1, ink); px(x + 1, by + 3, 1, 1, ink);
         px(x - 1, by + 5, 2, 1, ink);
       } else if (mode === "love" || mode === "jump") {
-        // Happy ^ ^ eyes
         px(x - 3, by + 2, 2, 1, ink); px(x + 1, by + 2, 2, 1, ink);
         px(x - 1, by + 4, 2, 2, pink);
       } else if (mode === "eat") {
@@ -310,67 +304,74 @@ modules["tamagotchi"] = (function () {
         const chomp = Math.sin(t * 18) > 0;
         px(x - 1, by + 4, 2, chomp ? 2 : 1, ink);
       } else if (mode === "shy") {
-        // Hiding paws up
         px(x - 3, by + 3, 2, 2, white); px(x - 3, by + 3, 2, 1, ink);
         px(x + 1, by + 3, 2, 2, white); px(x + 1, by + 3, 2, 1, ink);
         px(x - 2, by + 2, 1, 1, ink); px(x + 1, by + 2, 1, 1, ink);
       } else {
-        if (blink) {
-          px(x - 3, by + 3, 2, 1, ink); px(x + 1, by + 3, 2, 1, ink);
-        } else {
-          px(x - 3, by + 2, 1, 2, ink); px(x + 2, by + 2, 1, 2, ink);
-        }
-        px(x - 1, by + 4, 2, 1, ink);
+        if (blink) { px(x - 3, by + 3, 2, 1, ink); px(x + 1, by + 3, 2, 1, ink); }
+        else { px(x - 3, by + 2, 1, 2, ink); px(x + 2, by + 2, 1, 2, ink); }
+        px(x - 1, by + 5, 2, 1, ink);
       }
     }
 
     function render(nowMs) {
       const t = nowMs * 0.001;
       const elapsed = nowMs - stateStart;
-      if (state !== "idle" && elapsed > stateDuration) {
-        state = "idle";
-      }
+      if (state !== "idle" && elapsed > stateDuration) state = "idle";
 
-      // Gentle idle wandering
       if (state === "idle") {
-        petX += dir * 0.055;
-        if (petX > 29) { petX = 29; dir = -1; }
+        petX += dir * 0.05;
+        if (petX > 25) { petX = 25; dir = -1; }
         if (petX < 11) { petX = 11; dir = 1; }
       }
 
-      // Retro greenish-mint Tamagotchi backlit LCD background
+      // Retro backlit Tamagotchi LCD background
       ctx.fillStyle = "#c9e7d6";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Subtle LCD dot-matrix grid
-      ctx.fillStyle = "rgba(30, 51, 42, 0.055)";
+      // Subtle square-pixel LCD dot-matrix grid
+      ctx.fillStyle = "rgba(30, 51, 42, 0.05)";
       for (let gx = 0; gx < GW; gx++) ctx.fillRect(gx * S, 0, 1, canvas.height);
       for (let gy = 0; gy < GH; gy++) ctx.fillRect(0, gy * S, canvas.width, 1);
 
-      // Top HUD bar (hearts + mood label)
+      // Top HUD status bar
       ctx.fillStyle = "rgba(30, 51, 42, 0.10)";
-      ctx.fillRect(0, 0, canvas.width, 5 * S);
+      ctx.fillRect(0, 0, canvas.width, 6 * S);
       for (let h = 0; h < Math.min(4, happiness); h++) {
-        drawMiniHeart(2 + h * 4, 1, "#e85495");
+        drawMiniHeart(2 + h * 4, 2, "#e85495");
       }
       ctx.fillStyle = "#1e332a";
       ctx.font = '700 10px "Pixel EN", ui-monospace, monospace';
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillText(MOOD_LABELS[state] || "HAPPY", canvas.width - 6, 10);
+      ctx.fillText(MOOD_LABELS[state] || "HAPPY", canvas.width - 6, 12);
 
-      // Pixel floor line
-      px(2, 27, 36, 1, "rgba(30, 51, 42, 0.25)");
+      // Cute drifting pixel clouds & tiny sky stars
+      const cloudShift = Math.floor((t * 1.4) % 42) - 6;
+      drawCloud(cloudShift, 9);
+      drawCloud((cloudShift + 20) % 42 - 6, 13);
+      if (Math.sin(t * 3) > 0) drawMiniStar(30, 10, "rgba(42, 122, 98, 0.45)");
 
-      // Draw pixel Tamagotchi pet
-      drawPetSprite(petX, 18, t, state, elapsed);
+      // Room floor & cozy pixel potted plant + tiny fence details
+      px(0, 40, GW, 1, "rgba(30, 51, 42, 0.28)");
+      px(0, 41, GW, 7, "rgba(30, 51, 42, 0.08)");
+      // Checkerboard floor dots
+      for (let fx = 2; fx < GW - 2; fx += 4) px(fx, 43, 2, 1, "rgba(30, 51, 42, 0.12)");
+      // Tiny pixel potted plant on left corner
+      px(2, 37, 3, 3, "#3c6151");
+      px(3, 35, 1, 2, "#1e332a");
+      px(2, 35, 1, 1, "#2a7a62");
+      px(4, 34, 1, 1, "#2a7a62");
+      // Tiny pixel heart cushion on right corner
+      drawMiniHeart(31, 37, "rgba(232, 84, 149, 0.55)");
+
+      // Draw 1:1 square-pixel Tamagotchi pet
+      drawPetSprite(petX, 29, t, state, elapsed);
 
       // Floating pixel particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.022;
+        p.x += p.vx; p.y += p.vy; p.life -= 0.022;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
         if (p.kind === "love" || p.kind === "eat") drawMiniHeart(p.x, p.y, "#e85495");
         else if (p.kind === "dance") drawNote(p.x, p.y, "#1e332a");
@@ -665,13 +666,13 @@ modules["bg-renderer"] = (function () {
       }
 
       if (style === "y2k") {
-        // Pure cute Korean Y2K Pink background + white large & small polka dots!
+        // Pure cute Korean Y2K Pink background + refined half-size white large & small polka dots
         c.fillStyle = "#FFB4CE";
         c.fillRect(0, 0, w, h);
 
-        const cell = Math.max(58, Math.min(82, Math.round(Math.min(w, h) / 10.5)));
-        const bigR = Math.round(cell * 0.22);
-        const smallR = Math.round(cell * 0.085);
+        const cell = Math.max(46, Math.min(64, Math.round(Math.min(w, h) / 13)));
+        const bigR = Math.max(4, Math.round(cell * 0.11));
+        const smallR = Math.max(2, Math.round(cell * 0.044));
 
         c.fillStyle = "rgba(255, 255, 255, 0.92)";
         for (let row = -1; row <= Math.ceil(h / cell) + 1; row++) {
@@ -679,18 +680,18 @@ modules["bg-renderer"] = (function () {
             const ox = (row % 2 === 0 ? 0 : cell * 0.5);
             const bx = col * cell + ox;
             const by = row * cell;
-            // Large white polka dot
+            // Halved large white polka dot
             c.beginPath();
             c.arc(bx, by, bigR, 0, Math.PI * 2);
             c.fill();
 
-            // Interleaved small white polka dots
+            // Halved small white polka dots
             c.beginPath();
             c.arc(bx + cell * 0.5, by + cell * 0.22, smallR, 0, Math.PI * 2);
             c.fill();
 
             c.beginPath();
-            c.arc(bx + cell * 0.24, by + cell * 0.58, smallR * 0.78, 0, Math.PI * 2);
+            c.arc(bx + cell * 0.24, by + cell * 0.58, Math.max(1.5, smallR * 0.78), 0, Math.PI * 2);
             c.fill();
           }
         }
