@@ -429,27 +429,8 @@ modules["bg-renderer"] = (function () {
     const ink = "rgba(154, 62, 52, 0.34)";
     const inkSoft = "rgba(154, 62, 52, 0.22)";
 
-    // Perforated vintage stamp outline softly behind the left side of the postmark
-    c.save();
-    c.strokeStyle = inkSoft;
-    c.lineWidth = 1.2;
-    c.setLineDash([3, 3]);
-    c.strokeRect(-42, -34, 48, 58);
-    c.setLineDash([]);
-    c.strokeRect(-37, -29, 38, 48);
-    // Tiny vintage stamp emblem inside
-    c.fillStyle = inkSoft;
-    c.font = '600 7px -apple-system, serif';
-    c.textAlign = "center";
-    c.fillText("POST", -18, -16);
-    c.font = '700 13px "WenYueGuTi", Georgia, serif';
-    c.fillText("信", -18, 2);
-    c.font = '500 6.5px ui-monospace, monospace';
-    c.fillText("80¢", -18, 14);
-    c.restore();
-
-    // Circular double-ring rubber postmark seal
-    const rx = 18, ry = 4, R = 32;
+    // Circular double-ring rubber postmark seal (clean watermark without square postage stamp box)
+    const rx = 0, ry = 4, R = 32;
     c.strokeStyle = ink;
     c.lineWidth = 2;
     c.beginPath(); c.arc(rx, ry, R, 0, Math.PI * 2); c.stroke();
@@ -2767,12 +2748,17 @@ modules["app"] = (function () {
 
     if (style === "y2k") {
       selectTheme("y2k-phone");
+    } else if (style === "letter") {
+      selectTheme("pen");
+      hint.textContent = "一封来信 · 默认搭配钢笔，拖动或点击钢笔挥扫文字。";
+    } else if (style === "mesh") {
+      selectTheme("none");
+      hint.textContent = "弥散渐变模式 · 移动鼠标观察背景色彩随光标流动变化。";
+    } else if (style === "grid") {
+      selectTheme("none");
+      hint.textContent = "网格系统模式 · 纯文字自由堆叠排版，下方可自由调底色。";
     } else if (style === "cyber") {
       hint.textContent = "赛博朋克模式 · 轻点让热梗掉进游戏机，点击游戏机摇晃甩出文字！";
-    } else if (style === "mesh") {
-      hint.textContent = "弥散渐变模式 · 移动鼠标观察背景色彩随光标流动变化。";
-    } else if (style === "letter") {
-      hint.textContent = "一封来信 · 搭配「文悦古体仿宋」字体更有书信韵味。";
     } else {
       hint.textContent = themeHints[activeTheme] || themeHints.pin;
     }
